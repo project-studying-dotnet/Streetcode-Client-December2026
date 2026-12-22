@@ -27,6 +27,9 @@ export default class FactsStore {
     };
 
     public setImageDetails = (fact: FactCreate, imageDetailId: number) => {
+        if (fact.imageId === null) {
+            return;
+        }
         this.factImageDetailsMap.set(fact.imageId, { id: imageDetailId,
                                                      imageId: fact.imageId,
                                                      alt: fact.imageDescription,
@@ -57,6 +60,9 @@ export default class FactsStore {
 
     public updateFactInMap = (fact: FactUpdate) => {
         this.setItem(fact);
+        if (fact.imageId === null) {
+            return;
+        }
         this.factImageDetailsMap.set(
             fact.imageId,
             { id: 0, imageId: fact.imageId, alt: fact.imageDescription, title: '' },
