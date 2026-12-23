@@ -7,7 +7,6 @@ import useMobx, { useStreecodePageLoaderContext, useStreetcodeDataContext } from
 import BlockHeading from '@streetcode/HeadingBlock/BlockHeading.component';
 import InterestingFactItem from '@streetcode/InterestingFactsBlock/InterestingFactItem/InterestingFactItem.component';
 
-import ImagesApi from '@/app/api/media/images.api';
 import { useAsync } from '@/app/common/hooks/stateful/useAsync.hook';
 import { Fact } from '@/models/streetcode/text-contents.model';
 
@@ -21,18 +20,13 @@ const InterestingFactsComponent = () => {
     useAsync(
         () => {
             if (getStreetCodeId !== errorStreetCodeId && getStreetCodeId > 0) {
-                factsStore.fetchFactsByStreetcodeId(getStreetCodeId).then(() => {
-                    const res = factsStore.getFactArray;
-                    Promise.all(res.map((f, index) => ImagesApi.getById(f.imageId).then((img) => {
-                        res[index].image = img;
-                    }))).then(() => {
-                        facts.current = res;
-                        streecodePageLoaderContext.addBlockFetched();
-                        setSliderArray(res.length === 3
-                            || res.length === 2
-                            ? res.concat(res)
-                            : res);
-                    });
+                factsStore.fetchFactsByStreetcodeId(getStreetCodeId).then((res) => {
+                    facts.current = res;
+                    streecodePageLoaderContext.addBlockFetched();
+                    setSliderArray(res.length === 3
+                        || res.length === 2
+                        ? res.concat(res)
+                        : res);
                 });
             }
         },

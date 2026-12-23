@@ -6,10 +6,11 @@ import Streetcode from './streetcode-types.model';
 
 export interface Fact {
   id: number;
+  index: number;
   title: string;
   factContent: string;
   image?: Image;
-  imageId: number;
+  imageId: number | null;
 }
 export interface FactCreate extends Fact {
   imageDescription?: string
