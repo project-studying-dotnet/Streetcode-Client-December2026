@@ -20,8 +20,7 @@ const InterestingFactsComponent = () => {
     useAsync(
         () => {
             if (getStreetCodeId !== errorStreetCodeId && getStreetCodeId > 0) {
-                factsStore.fetchFactsByStreetcodeId(getStreetCodeId).then(() => {
-                    const res = factsStore.getFactArray;
+                factsStore.fetchFactsByStreetcodeId(getStreetCodeId).then((res) => {
                     facts.current = res;
                     streecodePageLoaderContext.addBlockFetched();
                     setSliderArray(res.length === 3
