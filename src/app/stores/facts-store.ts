@@ -36,11 +36,15 @@ export default class FactsStore {
                                                      title: '' });
     };
 
-    public addFact = (fact: Fact) => {
+    private nextTempId = -1;
+
+    public addFact = (fact: FactCreate) => {
         const factToUpdate: FactUpdate = {
             ...fact,
+            id: this.nextTempId,
             modelState: ModelState.Created,
         };
+        this.nextTempId -= 1;
 
         this.setItem(factToUpdate);
     };
