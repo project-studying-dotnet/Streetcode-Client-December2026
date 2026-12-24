@@ -1,0 +1,50 @@
+@use "@assets/sass/_utils.functions.scss" as f;
+@use "@assets/sass/variables/_variables.colors.scss" as c;
+@use "@assets/sass/mixins/_utils.mixins.scss" as mut;
+
+.adminFactsBlock {
+    @include mut.with-font($font-size: 16px);
+
+    h3 {
+        margin-bottom: f.pxToRem(16px);
+        font-size: f.pxToRem(24px);
+        font-weight: 500;
+    }
+
+    &-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: f.pxToRem(12px);
+    }
+
+    &-item {
+        display: flex;
+        align-items: center;
+        width: f.pxToRem(280px);
+        min-height: f.pxToRem(64px);
+        padding: f.pxToRem(8px) f.pxToRem(8px) f.pxToRem(8px) f.pxToRem(16px);
+        background-color: c.$pure-white-color;
+        border: 1px solid c.$light-border-color;
+        border-radius: f.pxToRem(12px);
+
+        &.dragging {
+            position: relative;
+            z-index: 1;
+            opacity: 0.8;
+        }
+    }
+
+    &-title {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .adminFactsBlock-add {
+        width: f.pxToRem(64px);
+        height: f.pxToRem(64px);
+        border-radius: f.pxToRem(12px);
+    }
+}
