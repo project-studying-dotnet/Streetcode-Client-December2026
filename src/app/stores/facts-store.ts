@@ -1,5 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import factsApi from '@api/streetcode/text-content/facts.api';
+import { arrayMove } from '@dnd-kit/sortable';
 import { ModelState } from '@models/enums/model-state';
 import { Fact, FactCreate, FactUpdate } from '@models/streetcode/text-contents.model';
 
@@ -13,6 +14,14 @@ export default class FactsStore {
     public constructor() {
         makeAutoObservable(this);
     }
+
+    private loadVersion = 0;
+
+    public clearFacts = () => {
+        this.loadVersion += 1;
+        this.factMap.clear();
+        this.factImageDetailsMap.clear();
+    };
 
     private setInternalMap = (facts: Fact[]) => {
         facts.forEach((item) => {
@@ -73,18 +82,29 @@ export default class FactsStore {
         );
     };
 
+    public reorderFacts = (movedId: number, targetId: number) => {
+        const facts = this.getFactArray;
+        const from = facts.findIndex((fact) => fact.id === movedId);
+        const to = facts.findIndex((fact) => fact.id === targetId);
+
+        arrayMove(facts, from, to).forEach((fact, position) => {
+            this.setItem({ ...fact, index: position + 1 });
+        });
+    };
+
     private setItem = (fact: Fact) => {
         this.factMap.set(fact.id, fact);
     };
 
     get getFactArray() {
         return (Array.from(this.factMap.values()) as FactUpdate[])
-            .filter((item: FactUpdate) => item.modelState !== ModelState.Deleted);
+            .filter((item: FactUpdate) => item.modelState !== ModelState.Deleted)
+            .sort((a, b) => a.index - b.index);
     }
 
     get getFactArrayToUpdate() {
         return (Array.from(this.factMap.values()) as FactUpdate[])
-            .map((item: FactUpdate) => {
+            .map(({ image, ...item }: FactUpdate) => {
                 if (item.modelState === ModelState.Created) {
                     return { ...item, id: 0 };
                 }
@@ -93,9 +113,12 @@ export default class FactsStore {
     }
 
     public fetchFactsByStreetcodeId = async (streetcodeId: number): Promise<Fact[]> => {
+        const version = this.loadVersion;
         try {
             const facts = await factsApi.getFactsByStreetcodeId(streetcodeId);
-            this.setInternalMap(facts);
+            if (version === this.loadVersion) {
+                this.setInternalMap(facts);
+            }
             return facts;
         } catch (error: unknown) {}
         return Array<Fact>(0);
