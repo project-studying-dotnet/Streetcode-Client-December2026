@@ -1,0 +1,116 @@
+.streetcodeEditor {
+    padding-top: 82px;
+    min-height: 100vh;
+    background: #f8f8f8;
+    color: #1d1f23;
+
+    main {
+        max-width: 1640px;
+        margin: 0 auto;
+        padding: 60px 24px 32px;
+    }
+
+    .historyCode {
+        background: #fff;
+        border: 1px solid #eee;
+    }
+
+    h1 {
+        font: 500 24px/30px Roboto, sans-serif !important;
+        padding: 24px 32px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .historyFields { padding: 32px 32px 8px; }
+    .historyControls {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 32px;
+
+        .ant-form-item { margin: 0; min-width: 0; }
+    }
+
+    .historyType { width: 212px; }
+
+    .fieldPair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 450px));
+        gap: clamp(16px, 2vw, 32px);
+    }
+
+    .ant-form-item { margin-bottom: 24px; }
+    .ant-form-item-label { padding-bottom: 4px; }
+    .ant-form-item-label > label { line-height: 24px; }
+    .ant-form-item-explain-error { font-size: 16px; }
+    .ant-input-show-count-suffix { font-size: 18px; color: #a1a1a1; }
+    .ant-input-number, .ant-input-affix-wrapper {
+        height: 48px;
+        box-shadow: 0 1px 1px #0002;
+        &:not(.ant-input-status-error, .ant-input-number-status-error) {
+            &:hover { border-color: #a1a1a1; }
+            &:focus-within { border-color: #1d1f23; box-shadow: 0 0 0 1px #1d1f23; }
+        }
+    }
+
+    .ant-input-number {
+        width: 110px;
+        max-width: 100%;
+        &:has(input:placeholder-shown) { width: 310px; border-color: #e04031; }
+        .ant-input-number-input { padding: 0 40px 0 15px; height: 46px; }
+        .ant-input-number-handler-wrap {
+            right: 12px;
+            width: 28px;
+            opacity: 1;
+            background: transparent;
+        }
+        .ant-input-number-handler {
+            border: 0;
+            height: 50%;
+            color: #a1a1a1;
+            &:hover { height: 50%; color: #1d1f23; }
+        }
+        .ant-input-number-handler-up { align-items: flex-end; }
+        .ant-input-number-handler-down { align-items: flex-start; }
+        .anticon { font-size: 18px; color: inherit; }
+        .anticon-caret-up { transform: translateY(5px); }
+        .anticon-caret-down { transform: translateY(-5px); }
+    }
+
+    .historyUrl .ant-input-prefix {
+        color: #626267;
+        margin-inline-end: 0;
+    }
+
+    .editorActions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 0;
+        [role=status] { font-size: 16px; }
+        .ant-btn { min-width: 212px; }
+    }
+
+    @media (max-width: 900px), (max-height: 820px) {
+        main { padding: 18px 16px; }
+        h1 { padding: 16px; }
+        .historyFields { padding: 16px 16px 0; }
+        .historyControls { margin-bottom: 18px; }
+        .ant-form-item { margin-bottom: 16px; }
+        .historyControls .ant-form-item { margin-bottom: 0; }
+        .editorActions { padding-block: 16px; }
+    }
+
+    @media (max-width: 600px) {
+        .historyUrl {
+            .ant-input-affix-wrapper { flex-wrap: wrap; height: auto; }
+            .ant-input-prefix { flex-basis: 100%; font-size: 16px; }
+            input.ant-input { flex: 1 1 100px; min-width: 0; }
+        }
+        .historyControls, .editorActions { flex-direction: column; gap: 8px; }
+        .historyControls .ant-form-item { width: 100%; }
+        .fieldPair { grid-template-columns: 1fr; gap: 0; }
+        .ant-input-number-input::placeholder { font-size: 16px; }
+    }
+}
