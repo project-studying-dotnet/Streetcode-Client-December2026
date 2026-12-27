@@ -111,7 +111,7 @@ const Editor = ({ id }: { id?: string }) => {
                 >
                     <HistoryCode />
                     <div className="editorActions">
-                        <span role="status">{saved && 'Зміни збережено.'}</span>
+                        <output>{saved && 'Зміни збережено.'}</output>
                         <Button type="primary" htmlType="submit" loading={saving}>
                             {id ? 'Зберегти зміни' : 'Створити стріткод'}
                         </Button>
