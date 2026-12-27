@@ -174,6 +174,7 @@ export const API_ROUTES = {
         GET_BY_URL: 'streetcode/getByTransliterationUrl',
         GET_URL_BY_QR_ID: 'streetcode/getByQrId',
         CREATE: 'streetcode/create',
+        GET_FOR_EDIT: 'streetcode/getForEdit',
         UPDATE: 'streetcode/update',
         UPDATE_STATE: 'streetcode/patchStage',
         DELETE: 'streetcode/delete',
