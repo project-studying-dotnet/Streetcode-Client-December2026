@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-    automaticYears, calendarDate, datePrecisions, displayDate, formats, inferPrecision, nextYears, parseInput, serializeDate,
+    automaticYears, calendarDate, datePrecisions, displayDate, formats, hasCustomYears, inferPrecision, parseInput,
+    serializeDate,
 } from '../src/features/AdminPage/StreetcodeForm/dates.ts';
 
 test('empty dates stay empty and a cleared end date is sent as null', () => {
@@ -63,11 +64,11 @@ test('each stored precision takes precedence over custom text and legacy inferen
     assert.deepEqual(datePrecisions({ ...legacy, startDatePrecision: 0 }), { startDatePrecision: 0, endDatePrecision: 1 });
 });
 
-test('clearing and re-entering the first date refreshes only automatic text', () => {
-    const custom = '13 (25) лютого 1871';
-    const automatic = '25 лютого 1871';
-    assert.equal(nextYears(automatic, automatic, ''), '');
-    assert.equal(nextYears('', '', automatic), automatic);
-    assert.equal(nextYears(custom, automatic, ''), custom);
-    assert.equal(nextYears(custom, '', automatic), custom);
+test('detects a custom label using the initial date and stored precision', () => {
+    const record = { eventStartOrPersonBirthDate: '1871-02-25', dateString: '1871' };
+    assert.equal(hasCustomYears({}), false);
+    assert.equal(hasCustomYears({ ...record, dateString: '' }), false);
+    assert.equal(hasCustomYears(record), true);
+    assert.equal(hasCustomYears({ ...record, startDatePrecision: 2 }), false);
+    assert.equal(hasCustomYears({ ...record, dateString: '13 (25) лютого 1871' }), true);
 });
