@@ -51,6 +51,30 @@ test.each([
     expect(screen.getByDisplayValue(initial.dateString)).toBeTruthy();
 });
 
+test.each(['typed', 'loaded'])('a %s label survives a temporary match with the automatic year', async (source) => {
+    const full = '25 лютого 1871';
+    const record = { ...initial, eventEndOrPersonDeathDate: null, dateString: source === 'typed' ? full : '1871' };
+    render(<Form initialValues={record}><Dates /></Form>);
+    const years = screen.getByDisplayValue<HTMLInputElement>(record.dateString);
+    if (source === 'typed') {
+        await act(async () => {
+            fireEvent.change(years, { target: { value: '1871' } });
+        });
+    }
+
+    selectFormat('Від', 'рік');
+    expect(years.value).toBe('1871');
+    selectFormat('Від', 'день/місяць/рік');
+    expect(screen.getByDisplayValue('25/02/1871')).toBeTruthy();
+    expect(years.value).toBe('1871');
+
+    await act(async () => {
+        fireEvent.change(years, { target: { value: '' } });
+    });
+    selectFormat('Від', 'місяць/рік');
+    expect(years.value).toBe('лютий 1871');
+});
+
 test('a custom label survives clearing and re-entering the first date', async () => {
     const custom = '13 (25) лютого 1871 — 17 серпня 1913';
     render(<Form initialValues={{ ...initial, dateString: custom }}><Dates /></Form>);
