@@ -54,7 +54,17 @@ const Dates = () => {
                 <Form.Item
                     name={name}
                     label={label}
-                    rules={[{ required: name === start, message: 'Введіть початкову дату' }]}
+                    dependencies={name === end ? [start] : undefined}
+                    rules={name === start ? [{ required: true, message: 'Введіть початкову дату' }] : [{
+                        validator: (_, value: string | null) => {
+                            const startDate = calendarDate(form.getFieldValue(start));
+                            const endDate = calendarDate(value);
+                            if (startDate && endDate && endDate.isBefore(startDate, 'day')) {
+                                return Promise.reject(new Error('Кінцева дата не може бути ранішою за початкову'));
+                            }
+                            return Promise.resolve();
+                        },
+                    }]}
                     getValueProps={(value) => ({ value: calendarDate(value) })}
                     normalize={(value: Dayjs | null) => serializeDate(value, precision)}
                 >
