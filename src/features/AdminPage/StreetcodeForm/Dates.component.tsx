@@ -1,60 +1,50 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import StreetcodeAdminForm from '@models/streetcode/streetcode-admin-form.model';
 import { Dayjs } from 'dayjs';
+import dayjsConfig from 'rc-picker/es/generate/dayjs';
 
 import { DatePicker, Form, Input, Select } from 'antd';
 import ukUA from 'antd/es/date-picker/locale/uk_UA';
 
 import {
-    calendarDate, displayDate, formats, inferPrecision, Precision, precisions, serializeDate,
+    automaticYears, calendarDate, formats, nextYears, parseInput, precisionOf, precisions, serializeDate,
 } from './dates';
 
 const start = 'eventStartOrPersonBirthDate';
 const end = 'eventEndOrPersonDeathDate';
-const options = precisions.map((value) => ({ value, label: formats[value].label }));
+const options = precisions.map((key) => ({ value: formats[key].id, label: formats[key].label }));
+const Calendar = DatePicker.generatePicker<Dayjs>({
+    ...dayjsConfig,
+    locale: { ...dayjsConfig.locale, parse: (_, text, patterns) => parseInput(text, patterns) },
+});
 
-const Dates = ({ initial }: { initial: Partial<StreetcodeAdminForm> }) => {
+const Dates = () => {
     const form = Form.useFormInstance<StreetcodeAdminForm>();
     const firstDate = Form.useWatch(start, form);
-    const [from, to] = initial.dateString?.split(' - ') ?? [];
-    const [types, setTypes] = useState(() => ({
-        [start]: inferPrecision(initial[start], from),
-        [end]: inferPrecision(initial[end], to),
-    }));
-
-    const years = (precision: typeof types) => {
-        const first = displayDate(form.getFieldValue(start), precision[start]);
-        const last = displayDate(form.getFieldValue(end), precision[end]);
-        return first && last ? `${first} - ${last}` : first;
-    };
-
-    const automatic = useRef(years(types));
-    const refresh = (precision = types) => {
+    const from = Form.useWatch('startDatePrecision', form);
+    const to = Form.useWatch('endDatePrecision', form);
+    const automatic = useRef(automaticYears(form.getFieldsValue(true)));
+    const refresh = () => {
         const current = form.getFieldValue('dateString');
-        const next = years(precision);
-        if (!next || !current || current === automatic.current) {
-            form.setFieldValue('dateString', next);
+        const next = automaticYears(form.getFieldsValue(true));
+        const text = nextYears(current, automatic.current, next);
+        if (current !== text) {
+            form.setFieldValue('dateString', text);
         }
         automatic.current = next;
     };
 
     const dateField = (name: typeof start | typeof end, label: string) => {
-        const precision = types[name];
-        const changeType = (value: Precision) => {
-            const next = { ...types, [name]: value };
-            setTypes(next);
-            form.setFieldValue(name, serializeDate(calendarDate(form.getFieldValue(name)), value));
-            refresh(next);
-        };
+        const precisionField = name === start ? 'startDatePrecision' : 'endDatePrecision';
+        const precision = precisionOf(name === start ? from : to);
 
         return (
             <div>
-                <Form.Item label="Тип діапазону">
+                <Form.Item label="Тип діапазону" name={precisionField}>
                     <Select
                         aria-label={`Тип діапазону «${label}»`}
                         options={options}
-                        value={precision}
-                        onChange={changeType}
+                        onChange={refresh}
                     />
                 </Form.Item>
                 <Form.Item
@@ -64,13 +54,15 @@ const Dates = ({ initial }: { initial: Partial<StreetcodeAdminForm> }) => {
                     getValueProps={(value) => ({ value: calendarDate(value) })}
                     normalize={(value: Dayjs | null) => serializeDate(value, precision)}
                 >
-                    <DatePicker
+                    <Calendar
                         key={precision}
                         locale={ukUA}
+                        minDate={calendarDate('0001-01-01')!}
+                        maxDate={calendarDate('9999-12-31')!}
                         picker={precision}
                         format={formats[precision].input}
                         placeholder={formats[precision].label}
-                        onChange={() => refresh()}
+                        onChange={refresh}
                     />
                 </Form.Item>
             </div>
