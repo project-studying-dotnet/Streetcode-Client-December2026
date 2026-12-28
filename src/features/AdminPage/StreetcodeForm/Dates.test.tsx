@@ -1,0 +1,68 @@
+import {
+    act, fireEvent, render, screen, waitFor,
+} from '@testing-library/react';
+
+import { Form } from 'antd';
+
+import Dates from './Dates.component';
+
+// Jest loads the CommonJS builds of the same picker and locale.
+jest.mock('rc-picker/es/generate/dayjs', () => jest.requireActual('rc-picker/lib/generate/dayjs'));
+jest.mock('antd/es/date-picker/locale/uk_UA', () => jest.requireActual('antd/lib/date-picker/locale/uk_UA'));
+
+beforeAll(() => {
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: () => ({ matches: false, addListener: jest.fn(), removeListener: jest.fn() }),
+    });
+});
+
+beforeEach(() => {
+    // jsdom cannot evaluate the :has selectors in Ant Design's popup styles.
+    jest.spyOn(window, 'getComputedStyle').mockImplementation(() => document.createElement('div').style);
+});
+
+afterEach(() => {
+    jest.restoreAllMocks();
+});
+
+const initial = {
+    eventStartOrPersonBirthDate: '1871-02-25',
+    eventEndOrPersonDeathDate: '1913-08-17',
+    startDatePrecision: 0,
+    endDatePrecision: 0,
+    dateString: '25 лютого 1871 - 17 серпня 1913',
+};
+
+const selectFormat = (label: string, format: string) => {
+    fireEvent.mouseDown(screen.getByLabelText(`Тип діапазону «${label}»`, { selector: 'input' }));
+    fireEvent.click(screen.getByText(format, { selector: '.ant-select-item-option-content' }));
+};
+
+test.each([
+    ['Від', 'рік', '1871', '25/02/1871'],
+    ['До', 'місяць/рік', '08/1913', '17/08/1913'],
+])('switching the %s picker format back restores the original day', (label, format, short, full) => {
+    render(<Form initialValues={initial}><Dates /></Form>);
+    selectFormat(label, format);
+    expect(screen.getByDisplayValue(short)).toBeTruthy();
+    selectFormat(label, 'день/місяць/рік');
+    expect(screen.getByDisplayValue(full)).toBeTruthy();
+    expect(screen.getByDisplayValue(initial.dateString)).toBeTruthy();
+});
+
+test('a custom label survives clearing and re-entering the first date', async () => {
+    const custom = '13 (25) лютого 1871 — 17 серпня 1913';
+    render(<Form initialValues={{ ...initial, dateString: custom }}><Dates /></Form>);
+    const start = screen.getByDisplayValue('25/02/1871');
+    await act(async () => {
+        fireEvent.click(screen.getAllByLabelText('close-circle')[0]);
+    });
+    expect(screen.getByDisplayValue<HTMLInputElement>(custom).disabled).toBe(true);
+    await act(async () => {
+        fireEvent.focus(start);
+        fireEvent.change(start, { target: { value: '25/02/1871' } });
+        fireEvent.blur(start);
+    });
+    await waitFor(() => expect(screen.getByDisplayValue<HTMLInputElement>(custom).disabled).toBe(false));
+});
