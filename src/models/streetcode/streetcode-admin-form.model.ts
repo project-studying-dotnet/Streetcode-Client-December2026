@@ -12,5 +12,8 @@ export interface HistoryCodeFields {
 
 export default interface StreetcodeAdminForm extends HistoryCodeFields {
     eventStartOrPersonBirthDate: string;
+    eventEndOrPersonDeathDate: string | null;
     dateString: string;
+    publish?: boolean;
+    readonly isPublished?: boolean;
 }
