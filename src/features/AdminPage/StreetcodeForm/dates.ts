@@ -74,6 +74,7 @@ export const automaticYears = (values: Partial<StreetcodeAdminForm>) => {
     return first && last ? `${first} - ${last}` : first;
 };
 
-export const nextYears = (current: string | undefined, previous: string, next: string) => (
-    !current || current === previous ? next : current
+// Infer the mode only when loading a record. A later format change can match a manual label.
+export const hasCustomYears = (initial: Partial<StreetcodeAdminForm>) => (
+    Boolean(initial.dateString) && initial.dateString !== automaticYears(initial)
 );
