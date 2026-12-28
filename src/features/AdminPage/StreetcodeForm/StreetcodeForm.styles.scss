@@ -15,7 +15,7 @@
         border: 1px solid #eee;
     }
 
-    h1 {
+    h1, h2 {
         font: 500 24px/30px Roboto, sans-serif !important;
         padding: 24px 32px;
         border-bottom: 1px solid #eee;
@@ -33,6 +33,13 @@
     }
 
     .historyType { width: 212px; }
+
+    .datesBlock {
+        border-top: 0;
+        border-bottom: 0;
+        .ant-picker { width: 100%; }
+        .fieldPair > div { max-width: 340px; }
+    }
 
     .fieldPair {
         display: grid;
@@ -84,22 +91,29 @@
     }
 
     .editorActions {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 448px));
+        column-gap: 24px;
         align-items: center;
         justify-content: space-between;
-        padding: 24px 0;
-        output { font-size: 16px; }
-        .ant-btn { min-width: 212px; }
+        padding: 8px 32px 32px;
+        background: #fff;
+        border: 1px solid #eee;
+        border-top: 0;
+
+        output { grid-column: 1 / -1; text-align: center; font-size: 16px; }
+        output:not(:empty) { margin-top: 16px; }
+        .saveDraft { border-color: #e04031; }
     }
 
     @media (max-width: 900px), (max-height: 820px) {
         main { padding: 18px 16px; }
-        h1 { padding: 16px; }
+        h1, h2 { padding: 16px; }
         .historyFields { padding: 16px 16px 0; }
         .historyControls { margin-bottom: 18px; }
         .ant-form-item { margin-bottom: 16px; }
         .historyControls .ant-form-item { margin-bottom: 0; }
-        .editorActions { padding-block: 16px; }
+        .editorActions { padding: 8px 16px 16px; }
     }
 
     @media (max-width: 600px) {
@@ -108,9 +122,12 @@
             .ant-input-prefix { flex-basis: 100%; font-size: 16px; }
             input.ant-input { flex: 1 1 100px; min-width: 0; }
         }
-        .historyControls, .editorActions { flex-direction: column; gap: 8px; }
+        .historyControls { flex-direction: column; gap: 8px; }
+        .editorActions { grid-template-columns: 1fr; row-gap: 12px; }
+        .editorActions output:empty { display: none; }
         .historyControls .ant-form-item { width: 100%; }
         .fieldPair { grid-template-columns: 1fr; gap: 0; }
+        .datesBlock .fieldPair > div { max-width: none; }
         .ant-input-number-input::placeholder { font-size: 16px; }
     }
 }
