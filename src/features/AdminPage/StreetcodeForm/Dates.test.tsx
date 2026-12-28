@@ -90,3 +90,68 @@ test('a custom label survives clearing and re-entering the first date', async ()
     });
     await waitFor(() => expect(screen.getByDisplayValue<HTMLInputElement>(custom).disabled).toBe(false));
 });
+
+test.each([
+    ['1700-01-01', false],
+    ['1814-01-01', true],
+    ['1861-01-01', true],
+    [null, true],
+])('submitting a range with end date %s checks chronological order', async (endDate, valid) => {
+    const onFinish = jest.fn();
+    render(
+        <Form
+            initialValues={{
+                ...initial,
+                eventStartOrPersonBirthDate: '1814-01-01',
+                eventEndOrPersonDeathDate: endDate,
+            }}
+            onFinish={onFinish}
+        >
+            <Dates />
+            <button type="submit">Save</button>
+        </Form>,
+    );
+
+    fireEvent.click(screen.getByText('Save'));
+    if (valid) {
+        await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+        return;
+    }
+
+    await screen.findByText('Кінцева дата не може бути ранішою за початкову');
+    expect(onFinish).not.toHaveBeenCalled();
+});
+
+test('moving the start after the end blocks submission until the end is cleared', async () => {
+    const onFinish = jest.fn();
+    render(
+        <Form initialValues={initial} onFinish={onFinish}>
+            <Dates />
+            <button type="submit">Save</button>
+        </Form>,
+    );
+    const start = screen.getByDisplayValue('25/02/1871');
+    await act(async () => {
+        fireEvent.click(screen.getAllByLabelText('close-circle')[0]);
+    });
+    await act(async () => {
+        fireEvent.focus(start);
+        fireEvent.change(start, { target: { value: '01/01/1920' } });
+        fireEvent.blur(start);
+    });
+    await screen.findByDisplayValue('01/01/1920');
+
+    fireEvent.click(screen.getByText('Save'));
+    await screen.findByText('Кінцева дата не може бути ранішою за початкову');
+    expect(onFinish).not.toHaveBeenCalled();
+
+    await act(async () => {
+        fireEvent.click(screen.getAllByLabelText('close-circle')[1]);
+    });
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+    expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({
+        eventStartOrPersonBirthDate: '1920-01-01',
+        eventEndOrPersonDeathDate: null,
+    }));
+});
