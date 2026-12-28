@@ -7,7 +7,7 @@ import { DatePicker, Form, Input, Select } from 'antd';
 import ukUA from 'antd/es/date-picker/locale/uk_UA';
 
 import {
-    automaticYears, calendarDate, formats, nextYears, parseInput, precisionOf, precisions, serializeDate,
+    automaticYears, calendarDate, formats, hasCustomYears, parseInput, precisionOf, precisions, serializeDate,
 } from './dates';
 
 const start = 'eventStartOrPersonBirthDate';
@@ -23,15 +23,19 @@ const Dates = () => {
     const firstDate = Form.useWatch(start, form);
     const from = Form.useWatch('startDatePrecision', form);
     const to = Form.useWatch('endDatePrecision', form);
-    const automatic = useRef(automaticYears(form.getFieldsValue(true)));
+    const manualYears = useRef<boolean | null>(null);
+    if (manualYears.current === null) {
+        manualYears.current = hasCustomYears(form.getFieldsValue(true));
+    }
+
     const refresh = () => {
-        const current = form.getFieldValue('dateString');
-        const next = automaticYears(form.getFieldsValue(true));
-        const text = nextYears(current, automatic.current, next);
-        if (current !== text) {
-            form.setFieldValue('dateString', text);
+        if (manualYears.current) {
+            return;
         }
-        automatic.current = next;
+        const next = automaticYears(form.getFieldsValue(true));
+        if (form.getFieldValue('dateString') !== next) {
+            form.setFieldValue('dateString', next);
+        }
     };
 
     const dateField = (name: typeof start | typeof end, label: string) => {
@@ -82,7 +86,13 @@ const Dates = () => {
                     name="dateString"
                     rules={[{ required: true, whitespace: true, message: 'Введіть роки' }]}
                 >
-                    <Input disabled={firstDate ? undefined : true} maxLength={50} />
+                    <Input
+                        disabled={firstDate ? undefined : true}
+                        maxLength={50}
+                        onChange={(event) => {
+                            manualYears.current = event.target.value.length > 0;
+                        }}
+                    />
                 </Form.Item>
             </div>
         </section>
