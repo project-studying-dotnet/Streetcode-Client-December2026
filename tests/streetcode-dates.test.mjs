@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-    calendarDate, displayDate, inferPrecision, serializeDate,
+    automaticYears, calendarDate, datePrecisions, displayDate, formats, inferPrecision, nextYears, parseInput, serializeDate,
 } from '../src/features/AdminPage/StreetcodeForm/dates.ts';
 
 test('empty dates stay empty and a cleared end date is sent as null', () => {
@@ -29,4 +29,45 @@ test('month and year use their first day and restore precision from generated te
 test('custom text never truncates a precise date', () => {
     assert.equal(inferPrecision('1871-02-25', '1871'), 'date');
     assert.equal(inferPrecision('1871-02-25', '13 (25) лютого 1871'), 'date');
+});
+
+test('manual input and the API preserve the first century, including leap years', () => {
+    for (const [type, text, iso] of [
+        ['date', '01/01/0001', '0001-01-01'],
+        ['date', '29/02/0004', '0004-02-29'],
+        ['month', '05/0099', '0099-05-01'],
+        ['year', '0099', '0099-01-01'],
+        ['date', '31/12/9999', '9999-12-31'],
+    ]) {
+        const date = parseInput(text, [formats[type].input]);
+        assert.equal(serializeDate(date, type), iso);
+        assert.equal(calendarDate(iso).format(formats[type].input), text);
+    }
+    for (const text of ['01/01/0000', '29/02/0001', '29/02/1900', '31/04/2020', '01/13/2020', 'invalid']) {
+        assert.equal(parseInput(text, ['DD/MM/YYYY']), null);
+    }
+});
+
+test('each stored precision takes precedence over custom text and legacy inference', () => {
+    const record = {
+        eventStartOrPersonBirthDate: '1871-01-01',
+        eventEndOrPersonDeathDate: '1913-08-01',
+        dateString: 'близько 1871 — літо 1913',
+        startDatePrecision: 2,
+        endDatePrecision: 1,
+    };
+    assert.deepEqual(datePrecisions(record), { startDatePrecision: 2, endDatePrecision: 1 });
+    assert.equal(automaticYears(record), '1871 - серпень 1913');
+    const legacy = { ...record, startDatePrecision: null, endDatePrecision: null, dateString: '1871 - серпень 1913' };
+    assert.deepEqual(datePrecisions(legacy), { startDatePrecision: 2, endDatePrecision: 1 });
+    assert.deepEqual(datePrecisions({ ...legacy, startDatePrecision: 0 }), { startDatePrecision: 0, endDatePrecision: 1 });
+});
+
+test('clearing and re-entering the first date refreshes only automatic text', () => {
+    const custom = '13 (25) лютого 1871';
+    const automatic = '25 лютого 1871';
+    assert.equal(nextYears(automatic, automatic, ''), '');
+    assert.equal(nextYears('', '', automatic), automatic);
+    assert.equal(nextYears(custom, automatic, ''), custom);
+    assert.equal(nextYears(custom, '', automatic), custom);
 });
