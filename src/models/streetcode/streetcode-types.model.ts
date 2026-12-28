@@ -29,7 +29,7 @@ export default interface Streetcode extends EventStreetcode, PersonStreetcode {
     eventEndOrPersonDeathDate?: Date;
     dateString: string;
     streetcodeType: StreetcodeType;
-    status: Status;
+    status: StreetcodeStatus;
     text: string;
     audio?: Audio | undefined;
     transliterationUrl: string;
@@ -59,6 +59,12 @@ export interface PersonStreetcode {
     lastName: string;
     rank: string;
     streetcode: Streetcode;
+}
+
+export enum StreetcodeStatus {
+    Draft,
+    Published,
+    Deleted,
 }
 
 export enum StreetcodeType {
