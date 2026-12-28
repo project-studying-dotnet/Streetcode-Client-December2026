@@ -11,6 +11,7 @@ import {
     Alert, Button, ConfigProvider, Form, Spin, Tooltip,
 } from 'antd';
 
+import { datePrecisions } from './dates';
 import Dates from './Dates.component';
 import HistoryCode from './HistoryCode.component';
 
@@ -96,7 +97,7 @@ const Editor = ({ id }: { id?: string }) => {
             {initial && (
                 <Form
                     layout="vertical"
-                    initialValues={initial}
+                    initialValues={{ ...initial, ...datePrecisions(initial) }}
                     onSubmitCapture={(event) => {
                         const { submitter } = event.nativeEvent as SubmitEvent;
                         publishRequested.current = submitter?.getAttribute('name') === 'publish';
@@ -110,7 +111,7 @@ const Editor = ({ id }: { id?: string }) => {
                     scrollToFirstError
                 >
                     <HistoryCode />
-                    <Dates initial={initial} />
+                    <Dates />
                     <div className="editorActions">
                         <Button htmlType="submit" loading={saving && !publishRequested.current} className="saveDraft">
                             {initial.isPublished ? 'Зберегти зміни' : 'Зберегти як чернетку'}
