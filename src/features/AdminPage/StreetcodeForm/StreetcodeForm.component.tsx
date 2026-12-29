@@ -1,11 +1,15 @@
 import './StreetcodeForm.styles.scss';
 
+import { reaction } from 'mobx';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import StreetcodesApi from '@api/streetcode/streetcodes.api';
 import FRONTEND_ROUTES from '@constants/frontend-routes.constants';
+import InterestingFactsBlock
+    from '@features/AdminPage/NewStreetcode/InterestingFactsBlock/InterestingFactsBlock.component';
 import StreetcodeAdminForm, { HistoryCodeFields } from '@models/streetcode/streetcode-admin-form.model';
 import { StreetcodeType } from '@models/streetcode/streetcode-types.model';
+import useMobx from '@stores/root-store';
 
 import {
     Alert, Button, ConfigProvider, Form, Spin,
@@ -17,6 +21,7 @@ const { ADMIN } = FRONTEND_ROUTES;
 
 const Editor = ({ id }: { id?: string }) => {
     const navigate = useNavigate();
+    const { factsStore } = useMobx();
     const [initial, setInitial] = useState<Partial<StreetcodeAdminForm>>();
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
@@ -52,6 +57,13 @@ const Editor = ({ id }: { id?: string }) => {
         };
     }, [id]);
 
+    const resetMessages = () => {
+        setSaved(false);
+        setError('');
+    };
+
+    useEffect(() => reaction(() => factsStore.getFactArrayToUpdate, resetMessages), [factsStore]);
+
     const save = async (values: HistoryCodeFields) => {
         if (saving || !initial) {
             return;
@@ -67,7 +79,12 @@ const Editor = ({ id }: { id?: string }) => {
             return;
         }
 
-        const payload = { ...fields, eventStartOrPersonBirthDate, dateString };
+        const payload = {
+            ...fields,
+            eventStartOrPersonBirthDate,
+            dateString,
+            facts: factsStore.getFactArrayToUpdate,
+        };
         setSaving(true);
         setSaved(false);
         setError('');
@@ -78,6 +95,8 @@ const Editor = ({ id }: { id?: string }) => {
                 return;
             }
             await StreetcodesApi.update(Number(id), payload);
+            factsStore.clearFacts();
+            await factsStore.fetchFactsByStreetcodeId(Number(id));
             setSaved(true);
         } catch {
             setError('Не вдалося зберегти стріткод. Перевірте підключення та правильність введених даних.');
@@ -102,14 +121,12 @@ const Editor = ({ id }: { id?: string }) => {
                     layout="vertical"
                     initialValues={initial}
                     onFinish={save}
-                    onValuesChange={() => {
-                        setSaved(false);
-                        setError('');
-                    }}
+                    onValuesChange={resetMessages}
                     disabled={saving}
                     scrollToFirstError
                 >
                     <HistoryCode />
+                    <InterestingFactsBlock streetcodeId={id ? Number(id) : undefined} />
                     <div className="editorActions">
                         <output>{saved && 'Зміни збережено.'}</output>
                         <Button type="primary" htmlType="submit" loading={saving}>

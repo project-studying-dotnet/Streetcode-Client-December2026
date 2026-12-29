@@ -1,4 +1,5 @@
 import { StreetcodeType } from './streetcode-types.model';
+import { FactUpdate } from './text-contents.model';
 
 export interface HistoryCodeFields {
     index: number;
@@ -13,4 +14,5 @@ export interface HistoryCodeFields {
 export default interface StreetcodeAdminForm extends HistoryCodeFields {
     eventStartOrPersonBirthDate: string;
     dateString: string;
+    facts: Omit<FactUpdate, 'image'>[];
 }
