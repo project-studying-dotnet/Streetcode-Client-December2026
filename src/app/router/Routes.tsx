@@ -7,6 +7,7 @@ import StreetcodeContent from '@streetcode/Streetcode.component';
 import NotFound from '@/features/AdditionalPages/NotFoundPage/NotFound.component';
 import PartnersPage from '@/features/AdditionalPages/PartnersPage/Partners.component';
 import AdminPage from '@/features/AdminPage/AdminPage.component';
+import StreetcodeForm from '@/features/AdminPage/StreetcodeForm/StreetcodeForm.component';
 import Partners from '@/features/AdminPage/PartnersPage/Partners.component';
 import TeamPage from '@/features/AdminPage/TeamPage/TeamPage.component';
 import StreetcodeCatalog from '@/features/StreetcodeCatalogPage/StreetcodeCatalog.component';
@@ -18,6 +19,8 @@ import SupportPage from '@/features/AdditionalPages/SupportUsPage/SupportUs.comp
 
 const router = createBrowserRouter(createRoutesFromElements(
     <Route path="/" element={<App />}>
+        <Route path={FRONTEND_ROUTES.ADMIN.NEW_STREETCODE} element={<StreetcodeForm />} />
+        <Route path={`${FRONTEND_ROUTES.ADMIN.EDIT_STREETCODE}/:id`} element={<StreetcodeForm />} />
         <Route
             path={`${FRONTEND_ROUTES.ADMIN.BASE}`}
             element={<AdminPage />}
