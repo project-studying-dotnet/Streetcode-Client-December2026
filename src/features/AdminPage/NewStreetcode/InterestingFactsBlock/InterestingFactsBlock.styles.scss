@@ -4,17 +4,20 @@
 
 .adminFactsBlock {
     @include mut.with-font($font-size: 16px);
+    background-color: c.$pure-white-color;
+    border: 1px solid #eee;
 
     h3 {
-        margin-bottom: f.pxToRem(16px);
-        font-size: f.pxToRem(24px);
-        font-weight: 500;
+        padding: 24px 32px;
+        border-bottom: 1px solid #eee;
+        font: 500 24px/30px Roboto, sans-serif !important;
     }
 
     &-list {
         display: flex;
         flex-wrap: wrap;
         gap: f.pxToRem(12px);
+        padding: 32px;
     }
 
     &-item {
