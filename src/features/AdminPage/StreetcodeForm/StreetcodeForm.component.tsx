@@ -1,26 +1,30 @@
 import './StreetcodeForm.styles.scss';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import StreetcodesApi from '@api/streetcode/streetcodes.api';
 import FRONTEND_ROUTES from '@constants/frontend-routes.constants';
-import StreetcodeAdminForm, { HistoryCodeFields } from '@models/streetcode/streetcode-admin-form.model';
+import StreetcodeAdminForm from '@models/streetcode/streetcode-admin-form.model';
 import { StreetcodeType } from '@models/streetcode/streetcode-types.model';
 
 import {
-    Alert, Button, ConfigProvider, Form, Spin,
+    Alert, Button, ConfigProvider, Form, Spin, Tooltip,
 } from 'antd';
 
+import { datePrecisions } from './dates';
+import Dates from './Dates.component';
 import HistoryCode from './HistoryCode.component';
 
 const { ADMIN } = FRONTEND_ROUTES;
+const localPreview = process.env.NODE_ENV === 'development';
 
 const Editor = ({ id }: { id?: string }) => {
     const navigate = useNavigate();
     const [initial, setInitial] = useState<Partial<StreetcodeAdminForm>>();
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
-    const [saved, setSaved] = useState(false);
+    const [saved, setSaved] = useState('');
+    const publishRequested = useRef(false);
 
     useEffect(() => {
         let active = true;
@@ -52,24 +56,19 @@ const Editor = ({ id }: { id?: string }) => {
         };
     }, [id]);
 
-    const save = async (values: HistoryCodeFields) => {
+    const save = async (values: StreetcodeAdminForm) => {
         if (saving || !initial) {
             return;
         }
-        const fields = { ...initial, ...values };
-        if (fields.streetcodeType === StreetcodeType.Event) {
-            fields.firstName = null;
-            fields.lastName = null;
-        }
-        const { eventStartOrPersonBirthDate, dateString } = fields;
-        if (!eventStartOrPersonBirthDate || !dateString) {
-            setError('Для збереження потрібні дата та роки. Блок дат поки недоступний.');
-            return;
+        const publish = publishRequested.current;
+        const payload = { ...values, publish, eventEndOrPersonDeathDate: values.eventEndOrPersonDeathDate ?? null };
+        if (payload.streetcodeType === StreetcodeType.Event) {
+            payload.firstName = null;
+            payload.lastName = null;
         }
 
-        const payload = { ...fields, eventStartOrPersonBirthDate, dateString };
         setSaving(true);
-        setSaved(false);
+        setSaved('');
         setError('');
         try {
             if (!id) {
@@ -78,7 +77,12 @@ const Editor = ({ id }: { id?: string }) => {
                 return;
             }
             await StreetcodesApi.update(Number(id), payload);
-            setSaved(true);
+            if (publish) {
+                setInitial({ ...initial, isPublished: true });
+                setSaved('Стріткод опубліковано.');
+                return;
+            }
+            setSaved(initial.isPublished ? 'Зміни збережено.' : 'Чернетку збережено.');
         } catch {
             setError('Не вдалося зберегти стріткод. Перевірте підключення та правильність введених даних.');
         } finally {
@@ -90,31 +94,40 @@ const Editor = ({ id }: { id?: string }) => {
         <main>
             {!initial && !error && <Spin size="large" />}
             {error && <Alert type="error" message={error} showIcon />}
-            {!id && initial && (
-                <Alert
-                    type="info"
-                    showIcon
-                    message="Створення стане доступним після додавання обов’язкових полів дат."
-                />
-            )}
             {initial && (
                 <Form
                     layout="vertical"
-                    initialValues={initial}
+                    initialValues={{ ...initial, ...datePrecisions(initial) }}
+                    onSubmitCapture={(event) => {
+                        const { submitter } = event.nativeEvent as SubmitEvent;
+                        publishRequested.current = submitter?.getAttribute('name') === 'publish';
+                    }}
                     onFinish={save}
                     onValuesChange={() => {
-                        setSaved(false);
+                        setSaved('');
                         setError('');
                     }}
                     disabled={saving}
                     scrollToFirstError
                 >
                     <HistoryCode />
+                    <Dates />
                     <div className="editorActions">
-                        <output>{saved && 'Зміни збережено.'}</output>
-                        <Button type="primary" htmlType="submit" loading={saving}>
-                            {id ? 'Зберегти зміни' : 'Створити стріткод'}
+                        <Button htmlType="submit" loading={saving && !publishRequested.current} className="saveDraft">
+                            {initial.isPublished ? 'Зберегти зміни' : 'Зберегти як чернетку'}
                         </Button>
+                        <Tooltip title={localPreview ? null : 'Публікація доступна лише локально'}>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                name="publish"
+                                disabled={!localPreview || saving}
+                                loading={saving && publishRequested.current}
+                            >
+                                Опублікувати
+                            </Button>
+                        </Tooltip>
+                        <output>{saved}</output>
                     </div>
                 </Form>
             )}
