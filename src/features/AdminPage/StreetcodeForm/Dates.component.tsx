@@ -7,11 +7,14 @@ import { DatePicker, Form, Input, Select } from 'antd';
 import ukUA from 'antd/es/date-picker/locale/uk_UA';
 
 import {
-    automaticYears, calendarDate, formats, hasCustomYears, parseInput, precisionOf, precisions, serializeDate,
+    automaticYears, calendarDate, formats, hasCustomYears, isEndDateBeforeStart, parseInput,
+    precisionOf, precisions, serializeDate,
 } from './dates';
 
 const start = 'eventStartOrPersonBirthDate';
 const end = 'eventEndOrPersonDeathDate';
+const startPrecision = 'startDatePrecision';
+const endPrecision = 'endDatePrecision';
 const options = precisions.map((key) => ({ value: formats[key].id, label: formats[key].label }));
 const Calendar = DatePicker.generatePicker<Dayjs>({
     ...dayjsConfig,
@@ -21,8 +24,8 @@ const Calendar = DatePicker.generatePicker<Dayjs>({
 const Dates = () => {
     const form = Form.useFormInstance<StreetcodeAdminForm>();
     const firstDate = Form.useWatch(start, form);
-    const from = Form.useWatch('startDatePrecision', form);
-    const to = Form.useWatch('endDatePrecision', form);
+    const from = Form.useWatch(startPrecision, form);
+    const to = Form.useWatch(endPrecision, form);
     const manualYears = useRef<boolean | null>(null);
     if (manualYears.current === null) {
         manualYears.current = hasCustomYears(form.getFieldsValue(true));
@@ -39,7 +42,7 @@ const Dates = () => {
     };
 
     const dateField = (name: typeof start | typeof end, label: string) => {
-        const precisionField = name === start ? 'startDatePrecision' : 'endDatePrecision';
+        const precisionField = name === start ? startPrecision : endPrecision;
         const precision = precisionOf(name === start ? from : to);
 
         return (
@@ -54,12 +57,15 @@ const Dates = () => {
                 <Form.Item
                     name={name}
                     label={label}
-                    dependencies={name === end ? [start] : undefined}
+                    dependencies={name === end ? [start, startPrecision, endPrecision] : undefined}
                     rules={name === start ? [{ required: true, message: 'Введіть початкову дату' }] : [{
                         validator: (_, value: string | null) => {
-                            const startDate = calendarDate(form.getFieldValue(start));
-                            const endDate = calendarDate(value);
-                            if (startDate && endDate && endDate.isBefore(startDate, 'day')) {
+                            if (isEndDateBeforeStart(
+                                form.getFieldValue(start),
+                                value,
+                                form.getFieldValue(startPrecision),
+                                form.getFieldValue(endPrecision),
+                            )) {
                                 return Promise.reject(new Error('Кінцева дата не може бути ранішою за початкову'));
                             }
                             return Promise.resolve();

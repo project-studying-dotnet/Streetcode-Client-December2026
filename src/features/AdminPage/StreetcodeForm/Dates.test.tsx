@@ -92,18 +92,34 @@ test('a custom label survives clearing and re-entering the first date', async ()
 });
 
 test.each([
-    ['1700-01-01', false],
-    ['1814-01-01', true],
-    ['1861-01-01', true],
-    [null, true],
-])('submitting a range with end date %s checks chronological order', async (endDate, valid) => {
+    ['1814-01-01', 0, '1700-01-01', 0, false],
+    ['1814-01-01', 0, '1814-01-01', 0, true],
+    ['1814-01-01', 0, '1861-01-01', 0, true],
+    ['1814-01-01', 0, null, 0, true],
+    ['1814-05-15', 0, '1814-01-01', 2, true],
+    ['1917-03-15', 0, '1917-03-01', 1, true],
+    ['1917-03-15', 1, '1917-03-01', 0, true],
+    ['1917-03-15', 0, '1917-02-01', 1, false],
+    ['1814-05-15', 0, '1813-01-01', 2, false],
+    ['1917-03-15', 0, '1917-03-01', 0, false],
+    ['0099-05-15', 0, '0099-01-01', 2, true],
+    ['0100-05-15', 0, '0099-01-01', 2, false],
+])('submitting %s (precision %i) to %s (precision %i) checks chronological order', async (
+    startDate,
+    startDatePrecision,
+    endDate,
+    endDatePrecision,
+    valid,
+) => {
     const onFinish = jest.fn();
     render(
         <Form
             initialValues={{
                 ...initial,
-                eventStartOrPersonBirthDate: '1814-01-01',
+                eventStartOrPersonBirthDate: startDate,
                 eventEndOrPersonDeathDate: endDate,
+                startDatePrecision,
+                endDatePrecision,
             }}
             onFinish={onFinish}
         >
@@ -115,11 +131,38 @@ test.each([
     fireEvent.click(screen.getByText('Save'));
     if (valid) {
         await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+        expect(onFinish).toHaveBeenCalledWith(expect.objectContaining({
+            eventStartOrPersonBirthDate: startDate,
+            eventEndOrPersonDeathDate: endDate,
+        }));
         return;
     }
 
     await screen.findByText('Кінцева дата не може бути ранішою за початкову');
     expect(onFinish).not.toHaveBeenCalled();
+});
+
+test.each(['Від', 'До'])('changing precision for %s revalidates the range', async (label) => {
+    render(
+        <Form initialValues={{
+            ...initial,
+            eventStartOrPersonBirthDate: '1917-03-15',
+            eventEndOrPersonDeathDate: '1917-03-01',
+        }}
+        >
+            <Dates />
+            <button type="submit">Save</button>
+        </Form>,
+    );
+    const error = 'Кінцева дата не може бути ранішою за початкову';
+    fireEvent.click(screen.getByText('Save'));
+    await screen.findByText(error);
+
+    selectFormat(label, 'місяць/рік');
+    await waitFor(() => expect(screen.queryByText(error)).toBeNull());
+
+    selectFormat(label, 'день/місяць/рік');
+    await screen.findByText(error);
 });
 
 test('moving the start after the end blocks submission until the end is cleared', async () => {

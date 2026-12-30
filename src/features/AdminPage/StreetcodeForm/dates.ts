@@ -60,6 +60,18 @@ export const precisionOf = (id?: number | null): Precision => (
     precisions.find((precision) => formats[precision].id === id) ?? 'date'
 );
 
+export const isEndDateBeforeStart = (
+    start: string | null | undefined,
+    end: string | null | undefined,
+    from?: number | null,
+    to?: number | null,
+) => {
+    const precision = precisionOf(Math.max(from ?? formats.date.id, to ?? formats.date.id));
+    const comparableStart = serializeDate(calendarDate(start), precision);
+    const comparableEnd = serializeDate(calendarDate(end), precision);
+    return comparableStart !== null && comparableEnd !== null && comparableEnd < comparableStart;
+};
+
 export const datePrecisions = (initial: Partial<StreetcodeAdminForm>) => {
     // Only legacy records need to infer the picker type from the label.
     const [from, to] = initial.dateString?.split(' - ') ?? [];
