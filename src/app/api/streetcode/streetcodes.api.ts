@@ -7,8 +7,15 @@ import Streetcode,
 
 import StreetcodeFilterRequestDTO, { StreetcodeFilterResultDTO } from '@/models/filters/streetcode-filter.model';
 import GetAllStreetcodes from '@/models/streetcode/getAllStreetcodes.request';
+import StreetcodeAdminForm from '@/models/streetcode/streetcode-admin-form.model';
 
 const StreetcodesApi = {
+    getForEdit: (id: number) => Agent.get<StreetcodeAdminForm>(`${API_ROUTES.STREETCODES.GET_FOR_EDIT}/${id}`),
+
+    create: (form: StreetcodeAdminForm) => Agent.post<number>(API_ROUTES.STREETCODES.CREATE, form),
+
+    update: (id: number, form: StreetcodeAdminForm) => Agent.put<void>(`${API_ROUTES.STREETCODES.UPDATE}/${id}`, form),
+
     getById: (id: number) => Agent.get<Streetcode>(`${API_ROUTES.STREETCODES.GET}/${id}`),
 
     getByName: (name: string) => Agent.get<Streetcode>(`${API_ROUTES.STREETCODES.GET_BY_NAME}/${name}`),
